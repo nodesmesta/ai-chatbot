@@ -25,12 +25,12 @@ export function LandingFooter() {
           {/* Links */}
           <div className="flex gap-6">
             <a
-              href="https://www.orcarouter.ai/"
+              href="https://api.vultrinference.com/docs"
               target="_blank"
               rel="noopener noreferrer"
               className="text-gray-400 hover:text-white transition-colors"
             >
-              OrcaRouter
+              Vultr Inference
             </a>
             <a
               href="https://vercel.com/"

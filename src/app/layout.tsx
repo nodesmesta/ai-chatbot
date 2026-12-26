@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Chatbot AI - Nodesemesta",
-  description: "AI chatbot with web search and document support, powered by OrcaRouter.",
+  description: "AI chatbot with web search and document support, powered by Vultr Serverless Inference.",
 };
 
 export default function RootLayout({

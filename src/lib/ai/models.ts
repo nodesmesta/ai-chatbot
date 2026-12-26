@@ -10,25 +10,25 @@ export interface ChatModel {
 
 export const MODELS: ChatModel[] = [
   {
-    id: "deepseek/deepseek-v4.1-flash-1214-free",
-    name: "DeepSeek V4.1 Flash (Free)",
+    id: "deepseek-v4.1-flash-1214",
+    name: "DeepSeek V4.1 Flash",
     provider: "DeepSeek",
     context: 1048576,
+    cost: 2,
+    toolUse: true,
+    description: "Fast model with tool calling and long context",
+  },
+  {
+    id: "deepseek-v4.1-flash-1214:free",
+    name: "DeepSeek V4.1 Flash (Free)",
+    provider: "DeepSeek",
+    context: 1000000,
     cost: 0,
     toolUse: true,
     description: "Free model with tool calling and long context",
   },
-  {
-    id: "z-ai/glm-5.3-flash-free",
-    name: "GLM 5.3 Flash (Free)",
-    provider: "Z.ai",
-    context: 1000000,
-    cost: 0,
-    toolUse: true,
-    description: "Free model for fast responses and tool use",
-  },
 ];
 
-export const DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash-1214-free";
+export const DEFAULT_MODEL = "deepseek-v4.1-flash-1214";
 
 export const MODEL_STORAGE_KEY = "selected-model";

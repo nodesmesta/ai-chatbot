@@ -8,7 +8,7 @@ An AI-powered chatbot with automatic web search capabilities and PDF support, bu
 - **📄 PDF Extraction** - Extract text content from PDF files for AI analysis
 - **📡 Streaming Responses** - Real-time AI responses using Server-Sent Events (SSE)
 - **💾 Chat History** - Persistent chat history stored in browser localStorage
-- **🤖 Model choices** - Select supported models through OrcaRouter
+- **🤖 Model choices** - Select supported models through Vultr Serverless Inference
 - **🎨 Modern UI** - Clean, responsive interface with Tailwind CSS
 
 ## How It Works
@@ -26,7 +26,7 @@ Access the chatbot at `/chat` route.
 
 - **Frontend**: Next.js 16, React 19, TypeScript
 - **Styling**: Tailwind CSS
-- **AI**: OrcaRouter (OpenAI-compatible API)
+- **AI**: Vultr Serverless Inference (OpenAI-compatible API)
 - **Search**: Tavily API (web search)
 - **PDF Processing**: pdf-parse (server-side text extraction)
 - **Deployment**: Vercel (or any Next.js hosting)
@@ -48,12 +48,12 @@ cp .env.example .env.local
 ```
 
 Required environment variables:
-- `ORCAROUTER_API_KEY` - Get an API key from https://www.orcarouter.ai/
+- `VULTR_INFERENCE_API_KEY` - Get an API key from Vultr Serverless Inference
 - `TAVILY_API_KEY` - Get from https://tavily.com/
 
 Optional:
-- `ORCAROUTER_MODEL` - Default model (default: `deepseek/deepseek-v4.1-flash-1214-free`)
-- `ORCAROUTER_EMBEDDING_MODEL` - Embedding model used with optional Cloudflare Vectorize
+- `VULTR_INFERENCE_MODEL` - Default model (default: `deepseek-v4.1-flash-1214`)
+- `VULTR_INFERENCE_EMBEDDING_MODEL` - Embedding model used with optional Cloudflare Vectorize
 - `SYSTEM_PROMPT` - Customize the assistant's system prompt
 
 ### 3. Run Development Server
@@ -126,8 +126,8 @@ chatbot-ai/
 
 ## API Keys Required
 
-### OrcaRouter
-- **Get API key**: https://www.orcarouter.ai/
+### Vultr Serverless Inference
+- **Get API key**: https://api.vultrinference.com/docs/get-started/quickstart
 - **Used for**: Chat completions and optional embeddings
 
 ### Tavily
@@ -146,6 +146,6 @@ The app supports PDF text extraction:
 ## Learn More
 
 - [Next.js Documentation](https://nextjs.org/docs)
-- [OrcaRouter](https://www.orcarouter.ai/)
+- [Vultr Serverless Inference API](https://api.vultrinference.com/docs)
 - [Tavily API Documentation](https://docs.tavily.com/)
 - [Vercel Documentation](https://vercel.com/docs)

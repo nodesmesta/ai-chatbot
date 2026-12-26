@@ -2,7 +2,7 @@ const technologies = [
   { name: "Next.js 16", description: "App Router & RSC" },
   { name: "TypeScript", description: "Type Safety" },
   { name: "Tailwind CSS v4", description: "Modern Styling" },
-  { name: "OrcaRouter", description: "AI model API" },
+  { name: "Vultr Inference", description: "AI model API" },
   { name: "Vercel", description: "Deployment" },
   { name: "Tavily", description: "Web Search" },
 ];

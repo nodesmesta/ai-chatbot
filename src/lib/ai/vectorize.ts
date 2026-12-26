@@ -136,20 +136,20 @@ export class VectorizeService {
   }
 
   /**
-   * Generate embeddings through OrcaRouter's OpenAI-compatible API.
+   * Generate embeddings through Vultr Serverless Inference.
    */
   async generateEmbedding(text: string): Promise<number[]> {
-    const apiKey = process.env.ORCAROUTER_API_KEY;
-    const embeddingModel = process.env.ORCAROUTER_EMBEDDING_MODEL || "google/gemini-embedding-001";
+    const apiKey = process.env.VULTR_INFERENCE_API_KEY;
+    const embeddingModel = process.env.VULTR_INFERENCE_EMBEDDING_MODEL || "qwen3-embedding-4b";
 
     if (!apiKey) {
-      console.warn("ORCAROUTER_API_KEY not configured. Cannot generate embedding.");
+      console.warn("VULTR_INFERENCE_API_KEY not configured. Cannot generate embedding.");
       return [];
     }
 
     try {
       const response = await fetch(
-        "https://api.orcarouter.ai/v1/embeddings",
+        "https://api.vultrinference.com/v1/embeddings",
         {
           method: "POST",
           headers: {

@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { searchWeb, formatSearchResults } from "@/lib/ai/search-tavily";
 import { vectorizeService } from "@/lib/ai/vectorize";
 
-// OrcaRouter exposes an OpenAI-compatible chat completions API.
-const ORCAROUTER_BASE_URL = "https://api.orcarouter.ai/v1";
-const MODEL = process.env.ORCAROUTER_MODEL || "deepseek/deepseek-v4.1-flash-1214-free";
+// Vultr Serverless Inference exposes an OpenAI-compatible chat completions API.
+const VULTR_INFERENCE_BASE_URL = "https://api.vultrinference.com/v1";
+const MODEL = process.env.VULTR_INFERENCE_MODEL || "deepseek-v4.1-flash-1214";
 
 // Tool definition for web search - LLM will decide when to use this
 const SEARCH_TOOL = {
@@ -171,11 +171,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const apiKey = process.env.ORCAROUTER_API_KEY?.trim();
+    const apiKey = process.env.VULTR_INFERENCE_API_KEY?.trim();
 
     if (!apiKey) {
       return NextResponse.json(
-        { error: "OrcaRouter API key not configured" },
+        { error: "Vultr Inference API key not configured" },
         { status: 500 }
       );
     }
@@ -299,7 +299,7 @@ export async function POST(req: NextRequest) {
       ];
 
       const firstResponse = await fetch(
-        `${ORCAROUTER_BASE_URL}/chat/completions`,
+        `${VULTR_INFERENCE_BASE_URL}/chat/completions`,
         {
           method: "POST",
           headers: {
@@ -320,7 +320,7 @@ export async function POST(req: NextRequest) {
 
       if (!firstResponse.ok) {
         const errorText = await firstResponse.text();
-        console.error("OrcaRouter API error (first call):", firstResponse.status, errorText);
+        console.error("Vultr Inference API error (first call):", firstResponse.status, errorText);
         return NextResponse.json(
           { error: `AI model error: ${firstResponse.status} - ${errorText}` },
           { status: 500 }
@@ -398,12 +398,12 @@ export async function POST(req: NextRequest) {
         if (uniqueResults.length === 0) {
           console.log("[CHAT] Search returned no results; asking model to answer without web context");
         }
-        return createOrcaRouterResponse(secondApiMessages, apiKey, true, selectedModel);
+        return createVultrResponse(secondApiMessages, apiKey, true, selectedModel);
       } else {
         console.log("[CHAT] LLM decided not to use search tool");
         searchStatus.skipped = true;
         searchStatus.used = false;
-        return createOrcaRouterResponse(apiMessages, apiKey, false, selectedModel);
+        return createVultrResponse(apiMessages, apiKey, false, selectedModel);
       }
     } else {
       // Greeting - respond without tools
@@ -411,7 +411,7 @@ export async function POST(req: NextRequest) {
         { role: "system", content: SYSTEM_PROMPT },
         ...messagesWithAttachments,
       ];
-      return createOrcaRouterResponse(apiMessages, apiKey, false, selectedModel);
+      return createVultrResponse(apiMessages, apiKey, false, selectedModel);
     }
 
   } catch (error) {
@@ -423,10 +423,10 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// Helper function to create an OrcaRouter response with a search status marker.
-async function createOrcaRouterResponse(messages: any[], apiKey: string, hasSearchContext: boolean, model: string): Promise<Response> {
+// Helper function to create a Vultr response with a search status marker.
+async function createVultrResponse(messages: any[], apiKey: string, hasSearchContext: boolean, model: string): Promise<Response> {
   const response = await fetch(
-    `${ORCAROUTER_BASE_URL}/chat/completions`,
+    `${VULTR_INFERENCE_BASE_URL}/chat/completions`,
     {
       method: "POST",
       headers: {
@@ -446,7 +446,7 @@ async function createOrcaRouterResponse(messages: any[], apiKey: string, hasSear
 
   if (!response.ok) {
     const errorText = await response.text();
-    console.error("OrcaRouter API error:", response.status, errorText);
+    console.error("Vultr Inference API error:", response.status, errorText);
     throw new Error(`AI model error: ${response.status} - ${errorText}`);
   }
 
