@@ -328,66 +328,77 @@ export async function POST(req: NextRequest) {
       }
 
       const firstData = await firstResponse.json();
-      const toolCall = firstData.choices?.[0]?.message?.tool_calls?.[0];
       const responseMessage = firstData.choices?.[0]?.message;
+      const searchToolCalls = (responseMessage?.tool_calls || []).filter(
+        (toolCall: any) => toolCall.function?.name === "search_web"
+      );
 
       // Check if LLM decided to use the search tool
-      if (toolCall && toolCall.function?.name === "search_web") {
-        console.log("[CHAT] LLM decided to use search tool");
+      if (searchToolCalls.length > 0) {
+        console.log(`[CHAT] LLM requested ${searchToolCalls.length} web search(s)`);
         searchStatus.used = true;
         searchStatus.skipped = false;
 
-        // Parse the search query from tool arguments
-        let searchQuery = "";
-        try {
-          const args = JSON.parse(toolCall.function.arguments);
-          searchQuery = args.query;
+        // Resolve every requested tool call. A tool response is required for
+        // each tool_call_id before sending the conversation back to the model.
+        const searchOutcomes = await Promise.all(searchToolCalls.map(async (toolCall: any) => {
+          let searchQuery = lastUserMessage;
+          try {
+            const rawArguments = toolCall.function?.arguments;
+            const args = typeof rawArguments === "string"
+              ? JSON.parse(rawArguments)
+              : rawArguments;
+            if (typeof args?.query === "string" && args.query.trim()) {
+              searchQuery = args.query.trim();
+            }
+          } catch (error) {
+            console.error("Failed to parse search tool arguments:", error);
+          }
+
           console.log("[CHAT] Search query from LLM:", searchQuery);
-        } catch (e) {
-          console.error("Failed to parse tool arguments:", e);
-          searchQuery = lastUserMessage;
-        }
+          const results = await searchWeb(searchQuery, 5);
+          console.log("[CHAT] Search returned", results.length, "results");
+          return { toolCall, searchQuery, results };
+        }));
 
-        // Perform the search
-        const results = await searchWeb(searchQuery, 5);
-        console.log("[CHAT] Search returned", results.length, "results");
+        const results = searchOutcomes.flatMap((outcome) => outcome.results);
+        const uniqueResults = results.filter((result, index, allResults) =>
+          allResults.findIndex((candidate) => candidate.url === result.url) === index
+        );
 
-        if (results.length > 0) {
-          const searchContext = formatSearchResults(results);
-
+        if (uniqueResults.length > 0) {
           if (vectorizeService.isConfigured()) {
-            const embedding = await vectorizeService.generateEmbedding(searchQuery);
+            const embedding = await vectorizeService.generateEmbedding(searchOutcomes[0].searchQuery);
             if (embedding.length > 0) {
-              await vectorizeService.upsertVector(searchQuery, embedding, {
-                query: searchQuery,
-                results: results.map(r => ({ url: r.url, title: r.title })),
+              await vectorizeService.upsertVector(searchOutcomes[0].searchQuery, embedding, {
+                query: searchOutcomes[0].searchQuery,
+                results: uniqueResults.map(r => ({ url: r.url, title: r.title })),
                 timestamp: new Date().toISOString(),
               });
             }
           }
-
-          // Add search results as tool response
-          const toolResponse = {
-            role: "tool" as const,
-            tool_call_id: toolCall.id,
-            name: "search_web",
-            content: searchContext,
-          };
-
-          // Second API call: LLM answers with search context
-          const secondApiMessages = [
-            { role: "system", content: SYSTEM_PROMPT },
-            ...messagesWithAttachments.filter((m: any) => m.role === "system" || m.role === "user" || m.role === "assistant"),
-            responseMessage,
-            toolResponse,
-          ];
-
-          return createOrcaRouterResponse(secondApiMessages, apiKey, true, selectedModel);
-        } else {
-          console.log("[CHAT] No search results found, proceeding without context");
-          searchStatus.used = false;
-          return createOrcaRouterResponse(apiMessages, apiKey, false, selectedModel);
         }
+
+        const toolResponses = searchOutcomes.map(({ toolCall, results: toolResults }) => ({
+          role: "tool" as const,
+          tool_call_id: toolCall.id,
+          name: "search_web",
+          content: formatSearchResults(toolResults),
+        }));
+
+        // Return every tool response, including empty-result responses, so the
+        // model never receives an incomplete tool-call cycle.
+        const secondApiMessages = [
+          { role: "system", content: SYSTEM_PROMPT },
+          ...messagesWithAttachments.filter((m: any) => m.role === "system" || m.role === "user" || m.role === "assistant"),
+          responseMessage,
+          ...toolResponses,
+        ];
+
+        if (uniqueResults.length === 0) {
+          console.log("[CHAT] Search returned no results; asking model to answer without web context");
+        }
+        return createOrcaRouterResponse(secondApiMessages, apiKey, true, selectedModel);
       } else {
         console.log("[CHAT] LLM decided not to use search tool");
         searchStatus.skipped = true;
