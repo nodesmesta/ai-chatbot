@@ -8,7 +8,7 @@ An AI-powered chatbot with automatic web search capabilities and PDF support, bu
 - **📄 PDF Extraction** - Extract text content from PDF files for AI analysis
 - **📡 Streaming Responses** - Real-time AI responses using Server-Sent Events (SSE)
 - **💾 Chat History** - Persistent chat history stored in browser localStorage
-- **🤖 NVIDIA NIM Integration** - Powered by NVIDIA's inference microservices (Llama, Mixtral, etc.)
+- **🤖 Model choices** - Select supported models through OrcaRouter
 - **🎨 Modern UI** - Clean, responsive interface with Tailwind CSS
 
 ## How It Works
@@ -26,7 +26,7 @@ Access the chatbot at `/chat` route.
 
 - **Frontend**: Next.js 16, React 19, TypeScript
 - **Styling**: Tailwind CSS
-- **AI**: NVIDIA NIM (Llama, Mixtral, Qwen, etc.)
+- **AI**: OrcaRouter (OpenAI-compatible API)
 - **Search**: Tavily API (web search)
 - **PDF Processing**: pdf-parse (server-side text extraction)
 - **Deployment**: Vercel (or any Next.js hosting)
@@ -48,12 +48,13 @@ cp .env.example .env.local
 ```
 
 Required environment variables:
-- `NVIDIA_NIM_API_KEY` - Get from https://build.nvidia.com/
+- `ORCAROUTER_API_KEY` - Get an API key from https://www.orcarouter.ai/
 - `TAVILY_API_KEY` - Get from https://tavily.com/
 
 Optional:
-- `NVIDIA_NIM_MODEL` - Model to use (default: `meta/llama-3.2-90b-vision-instruct`)
-- `ENABLE_WEB_SEARCH` - Set to `false` to disable web search (default: true)
+- `ORCAROUTER_MODEL` - Default model (default: `deepseek/deepseek-v4.1-flash-1214-free`)
+- `ORCAROUTER_EMBEDDING_MODEL` - Embedding model used with optional Cloudflare Vectorize
+- `SYSTEM_PROMPT` - Customize the assistant's system prompt
 
 ### 3. Run Development Server
 
@@ -125,10 +126,9 @@ chatbot-ai/
 
 ## API Keys Required
 
-### NVIDIA NIM
-- **Get API key**: https://build.nvidia.com/
-- **Used for**: LLM inference and embeddings
-- **Free tier**: Available with signup
+### OrcaRouter
+- **Get API key**: https://www.orcarouter.ai/
+- **Used for**: Chat completions and optional embeddings
 
 ### Tavily
 - **Get API key**: https://tavily.com/
@@ -146,6 +146,6 @@ The app supports PDF text extraction:
 ## Learn More
 
 - [Next.js Documentation](https://nextjs.org/docs)
-- [NVIDIA NIM Documentation](https://docs.api.nvidia.com/)
+- [OrcaRouter](https://www.orcarouter.ai/)
 - [Tavily API Documentation](https://docs.tavily.com/)
 - [Vercel Documentation](https://vercel.com/docs)

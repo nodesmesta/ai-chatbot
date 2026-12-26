@@ -25,20 +25,20 @@ export function LandingFooter() {
           {/* Links */}
           <div className="flex gap-6">
             <a
-              href="https://build.nvidia.com/"
+              href="https://www.orcarouter.ai/"
               target="_blank"
               rel="noopener noreferrer"
               className="text-gray-400 hover:text-white transition-colors"
             >
-              NVIDIA NIM
+              OrcaRouter
             </a>
             <a
-              href="https://developers.cloudflare.com/workers/"
+              href="https://vercel.com/"
               target="_blank"
               rel="noopener noreferrer"
               className="text-gray-400 hover:text-white transition-colors"
             >
-              Cloudflare Workers
+              Vercel
             </a>
             <a
               href="https://github.com/anthropics/claude-code/issues"

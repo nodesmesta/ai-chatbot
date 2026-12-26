@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Chatbot AI - NVIDIA NIM",
-  description: "AI Chatbot powered by NVIDIA NIM and Cloudflare Workers",
+  title: "Chatbot AI - Nodesemesta",
+  description: "AI chatbot with web search and document support, powered by OrcaRouter.",
 };
 
 export default function RootLayout({

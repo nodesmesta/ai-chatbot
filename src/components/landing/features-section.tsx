@@ -14,7 +14,7 @@ const features = [
   {
     icon: LayersIcon,
     title: "Multiple Models",
-    description: "Support for multiple AI models from NVIDIA NIM for different needs",
+    description: "Choose from supported AI models through one API",
   },
   {
     icon: FileTextIcon,
@@ -23,13 +23,13 @@ const features = [
   },
   {
     icon: CloudIcon,
-    title: "Cloudflare Deployment",
-    description: "Deploy easily on Cloudflare Workers for global performance",
+    title: "Optional Vector Search",
+    description: "Store search context when Cloudflare Vectorize is configured",
   },
   {
     icon: CodeIcon,
     title: "Modern Stack",
-    description: "Built with Next.js 15, TypeScript, and Tailwind CSS v4",
+    description: "Built with Next.js, TypeScript, and Tailwind CSS",
   },
 ];
 

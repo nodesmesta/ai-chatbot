@@ -1,10 +1,10 @@
 const technologies = [
-  { name: "Next.js 15", description: "App Router & RSC" },
+  { name: "Next.js 16", description: "App Router & RSC" },
   { name: "TypeScript", description: "Type Safety" },
   { name: "Tailwind CSS v4", description: "Modern Styling" },
-  { name: "NVIDIA NIM", description: "AI Models" },
-  { name: "Cloudflare Workers", description: "Edge Deployment" },
-  { name: "Vectorize", description: "Vector Database" },
+  { name: "OrcaRouter", description: "AI model API" },
+  { name: "Vercel", description: "Deployment" },
+  { name: "Tavily", description: "Web Search" },
 ];
 
 export function TechStackSection() {

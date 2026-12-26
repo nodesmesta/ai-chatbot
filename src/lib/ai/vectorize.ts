@@ -136,20 +136,20 @@ export class VectorizeService {
   }
 
   /**
-   * Generate embedding menggunakan Featherless AI (OpenAI-compatible)
+   * Generate embeddings through OrcaRouter's OpenAI-compatible API.
    */
   async generateEmbedding(text: string): Promise<number[]> {
-    const apiKey = process.env.FEATHERLESS_API_KEY;
-    const embeddingModel = process.env.FEATHERLESS_EMBEDDING_MODEL || "sentence-transformers/all-MiniLM-L6-v2";
+    const apiKey = process.env.ORCAROUTER_API_KEY;
+    const embeddingModel = process.env.ORCAROUTER_EMBEDDING_MODEL || "google/gemini-embedding-001";
 
     if (!apiKey) {
-      console.warn("FEATHERLESS_API_KEY not configured. Cannot generate embedding.");
+      console.warn("ORCAROUTER_API_KEY not configured. Cannot generate embedding.");
       return [];
     }
 
     try {
       const response = await fetch(
-        "https://api.featherless.ai/v1/embeddings",
+        "https://api.orcarouter.ai/v1/embeddings",
         {
           method: "POST",
           headers: {

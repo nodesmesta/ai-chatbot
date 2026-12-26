@@ -2,9 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { searchWeb, formatSearchResults } from "@/lib/ai/search-tavily";
 import { vectorizeService } from "@/lib/ai/vectorize";
 
-// Featherless AI model configuration (OpenAI-compatible)
-const FEATHERLESS_BASE_URL = "https://api.featherless.ai/v1";
-const MODEL = process.env.FEATHERLESS_MODEL || "openai/gpt-oss-120b";
+// OrcaRouter exposes an OpenAI-compatible chat completions API.
+const ORCAROUTER_BASE_URL = "https://api.orcarouter.ai/v1";
+const MODEL = process.env.ORCAROUTER_MODEL || "deepseek/deepseek-v4.1-flash-1214-free";
 
 // Tool definition for web search - LLM will decide when to use this
 const SEARCH_TOOL = {
@@ -27,7 +27,7 @@ const SEARCH_TOOL = {
 
 // System prompt dengan instruksi format yang jelas
 const SYSTEM_PROMPT =
-process.env.FEATHERLESS_SYSTEM_PROMPT ||
+process.env.SYSTEM_PROMPT ||
 `You are a helpful AI assistant.
 
 CRITICAL: Always provide COMPLETE and FULL responses. Never cut off mid-sentence or mid-thought.
@@ -171,16 +171,16 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const apiKey = process.env.FEATHERLESS_API_KEY?.trim();
+    const apiKey = process.env.ORCAROUTER_API_KEY?.trim();
 
     if (!apiKey) {
       return NextResponse.json(
-        { error: "Featherless AI API key not configured" },
+        { error: "OrcaRouter API key not configured" },
         { status: 500 }
       );
     }
 
-    // Process attachments and build messages for NVIDIA NIM
+    // Process attachments and build model messages.
     const processMessageContent = async (msg: any): Promise<any> => {
       if (msg.role === "user" && msg.attachments && msg.attachments.length > 0) {
         const content: any[] = [];
@@ -273,7 +273,7 @@ export async function POST(req: NextRequest) {
     }
 
     const processedMessages = await preprocessAttachments(messages);
-    const nvidiaMessages = await Promise.all(processedMessages.map(processMessageContent));
+    const messagesWithAttachments = await Promise.all(processedMessages.map(processMessageContent));
 
     const lastUserMessage = [...messages].reverse().find(m => m.role === "user")?.content || "";
 
@@ -295,11 +295,11 @@ export async function POST(req: NextRequest) {
       // First API call: Let LLM decide if it needs to search using tool calling
       apiMessages = [
         { role: "system", content: SYSTEM_PROMPT },
-        ...nvidiaMessages.filter((m: any) => m.role === "system" || m.role === "user" || m.role === "assistant"),
+        ...messagesWithAttachments.filter((m: any) => m.role === "system" || m.role === "user" || m.role === "assistant"),
       ];
 
       const firstResponse = await fetch(
-        `${FEATHERLESS_BASE_URL}/chat/completions`,
+        `${ORCAROUTER_BASE_URL}/chat/completions`,
         {
           method: "POST",
           headers: {
@@ -320,7 +320,7 @@ export async function POST(req: NextRequest) {
 
       if (!firstResponse.ok) {
         const errorText = await firstResponse.text();
-        console.error("Featherless AI API error (first call):", firstResponse.status, errorText);
+        console.error("OrcaRouter API error (first call):", firstResponse.status, errorText);
         return NextResponse.json(
           { error: `AI model error: ${firstResponse.status} - ${errorText}` },
           { status: 500 }
@@ -377,30 +377,30 @@ export async function POST(req: NextRequest) {
           // Second API call: LLM answers with search context
           const secondApiMessages = [
             { role: "system", content: SYSTEM_PROMPT },
-            ...nvidiaMessages.filter((m: any) => m.role === "system" || m.role === "user" || m.role === "assistant"),
+            ...messagesWithAttachments.filter((m: any) => m.role === "system" || m.role === "user" || m.role === "assistant"),
             responseMessage,
             toolResponse,
           ];
 
-          return createFeatherlessResponse(secondApiMessages, apiKey, true, selectedModel);
+          return createOrcaRouterResponse(secondApiMessages, apiKey, true, selectedModel);
         } else {
           console.log("[CHAT] No search results found, proceeding without context");
           searchStatus.used = false;
-          return createFeatherlessResponse(apiMessages, apiKey, false, selectedModel);
+          return createOrcaRouterResponse(apiMessages, apiKey, false, selectedModel);
         }
       } else {
         console.log("[CHAT] LLM decided not to use search tool");
         searchStatus.skipped = true;
         searchStatus.used = false;
-        return createFeatherlessResponse(apiMessages, apiKey, false, selectedModel);
+        return createOrcaRouterResponse(apiMessages, apiKey, false, selectedModel);
       }
     } else {
       // Greeting - respond without tools
       apiMessages = [
         { role: "system", content: SYSTEM_PROMPT },
-        ...nvidiaMessages,
+        ...messagesWithAttachments,
       ];
-      return createFeatherlessResponse(apiMessages, apiKey, false, selectedModel);
+      return createOrcaRouterResponse(apiMessages, apiKey, false, selectedModel);
     }
 
   } catch (error) {
@@ -412,10 +412,10 @@ export async function POST(req: NextRequest) {
   }
 }
 
-// Helper function to create Featherless AI Response with search status marker
-async function createFeatherlessResponse(messages: any[], apiKey: string, hasSearchContext: boolean, model: string): Promise<Response> {
+// Helper function to create an OrcaRouter response with a search status marker.
+async function createOrcaRouterResponse(messages: any[], apiKey: string, hasSearchContext: boolean, model: string): Promise<Response> {
   const response = await fetch(
-    `${FEATHERLESS_BASE_URL}/chat/completions`,
+    `${ORCAROUTER_BASE_URL}/chat/completions`,
     {
       method: "POST",
       headers: {
@@ -435,7 +435,7 @@ async function createFeatherlessResponse(messages: any[], apiKey: string, hasSea
 
   if (!response.ok) {
     const errorText = await response.text();
-    console.error("Featherless AI API error:", response.status, errorText);
+    console.error("OrcaRouter API error:", response.status, errorText);
     throw new Error(`AI model error: ${response.status} - ${errorText}`);
   }
 

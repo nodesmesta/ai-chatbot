@@ -178,7 +178,11 @@ export default function ChatInterface() {
   useEffect(() => {
     try {
       const saved = localStorage.getItem(MODEL_STORAGE_KEY);
-      if (saved) setSelectedModel(saved);
+      if (saved && MODELS.some((model) => model.id === saved)) {
+        setSelectedModel(saved);
+      } else {
+        setSelectedModel(DEFAULT_MODEL);
+      }
     } catch { /* ignore */ }
   }, []);
 
