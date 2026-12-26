@@ -4,7 +4,7 @@ An AI-powered chatbot with automatic web search capabilities and PDF support, bu
 
 ## Features
 
-- **🔍 Automatic Web Search** - Real-time web search using Tavily API for up-to-date information
+- **🔍 Automatic Web Search** - Real-time web search using Bright Data Remote MCP
 - **📄 PDF Extraction** - Extract text content from PDF files for AI analysis
 - **📡 Streaming Responses** - Real-time AI responses using Server-Sent Events (SSE)
 - **💾 Chat History** - Persistent chat history stored in browser localStorage
@@ -27,7 +27,7 @@ Access the chatbot at `/chat` route.
 - **Frontend**: Next.js 16, React 19, TypeScript
 - **Styling**: Tailwind CSS
 - **AI**: Vultr Serverless Inference (OpenAI-compatible API)
-- **Search**: Tavily API (web search)
+- **Search**: Bright Data Remote MCP (Bing web search)
 - **PDF Processing**: pdf-parse (server-side text extraction)
 - **Deployment**: Vercel (or any Next.js hosting)
 
@@ -49,7 +49,7 @@ cp .env.example .env.local
 
 Required environment variables:
 - `VULTR_INFERENCE_API_KEY` - Get an API key from Vultr Serverless Inference
-- `TAVILY_API_KEY` - Get from https://tavily.com/
+- `BRIGHTDATA_MCP_URL` - Remote MCP endpoint from your Bright Data client configuration
 
 Optional:
 - `VULTR_INFERENCE_MODEL` - Default model (default: `deepseek-v4.1-flash-1214`)
@@ -113,7 +113,7 @@ chatbot-ai/
 │   │   └── ui/
 │   ├── lib/
 │   │   ├── ai/
-│   │   │   ├── search.ts         # Tavily search service
+│   │   │   ├── search-brightdata.ts # Bright Data web search service
 │   │   │   └── vectorize.ts      # Optional vector storage
 │   │   └── pdf/
 │   │       ├── extractor-client.ts
@@ -130,10 +130,9 @@ chatbot-ai/
 - **Get API key**: https://api.vultrinference.com/docs/get-started/quickstart
 - **Used for**: Chat completions and optional embeddings
 
-### Tavily
-- **Get API key**: https://tavily.com/
-- **Used for**: Web search
-- **Free tier**: 1,000 queries/month
+### Bright Data
+- **Configuration**: Remote MCP endpoint URL from your Bright Data client configuration
+- **Used for**: Bing web search
 
 ## PDF Extraction
 
@@ -147,5 +146,5 @@ The app supports PDF text extraction:
 
 - [Next.js Documentation](https://nextjs.org/docs)
 - [Vultr Serverless Inference API](https://api.vultrinference.com/docs)
-- [Tavily API Documentation](https://docs.tavily.com/)
+- [Bright Data Remote MCP Quickstart](https://docs.brightdata.com/products/mcp-server/remote/quickstart)
 - [Vercel Documentation](https://vercel.com/docs)

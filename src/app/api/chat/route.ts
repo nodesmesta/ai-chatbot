@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { searchWeb, formatSearchResults } from "@/lib/ai/search-tavily";
+import { searchWeb, formatSearchResults } from "@/lib/ai/search-brightdata";
 import { vectorizeService } from "@/lib/ai/vectorize";
 
 // Vultr Serverless Inference exposes an OpenAI-compatible chat completions API.

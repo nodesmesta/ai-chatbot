@@ -4,7 +4,7 @@ const technologies = [
   { name: "Tailwind CSS v4", description: "Modern Styling" },
   { name: "Vultr Inference", description: "AI model API" },
   { name: "Vercel", description: "Deployment" },
-  { name: "Tavily", description: "Web Search" },
+  { name: "Bright Data", description: "Web Search" },
 ];
 
 export function TechStackSection() {
